@@ -127,3 +127,12 @@ protocol AttributedRequirementProtocol {
     #endif
     func foo()
 }
+
+@Mockable
+protocol TestOpaqueParameters {
+    func simple(value: some Equatable)
+    func nested(items: Array<some Hashable>)
+    func multiple(a: some Equatable, b: some Hashable)
+    func mixedWithGeneric<T>(a: T, b: some Equatable) -> T
+    func composition(value: some Equatable & Hashable)
+}

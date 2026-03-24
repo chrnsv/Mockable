@@ -98,7 +98,7 @@ extension Requirements {
             }
             .enumerated()
             .map { index, element in
-                FunctionRequirement(index: startIndex + index, syntax: element)
+                FunctionRequirement(index: startIndex + index, syntax: element.resolvingOpaqueParameters)
             }
     }
 

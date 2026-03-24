@@ -623,6 +623,600 @@ final class GenericFunctionTests: MockableMacroTestCase {
         }
     }
 
+    func test_some_parameter_simple() {
+        assertMacro {
+          """
+          @Mockable
+          protocol Test {
+              func foo(value: some Equatable)
+          }
+          """
+        } expansion: {
+            """
+            protocol Test {
+                func foo(value: some Equatable)
+            }
+
+            #if MOCKING
+            final class MockTest: Test, Mockable.MockableService {
+                typealias Mocker = Mockable.Mocker<MockTest>
+                private let mocker = Mocker()
+                @available(*, deprecated, message: "Use given(_ service:) instead. ")
+                nonisolated var _given: ReturnBuilder {
+                    .init(mocker: mocker)
+                }
+                @available(*, deprecated, message: "Use when(_ service:) instead. ")
+                nonisolated var _when: ActionBuilder {
+                    .init(mocker: mocker)
+                }
+                @available(*, deprecated, message: "Use verify(_ service:) instead. ")
+                nonisolated var _verify: VerifyBuilder {
+                    .init(mocker: mocker)
+                }
+                nonisolated func reset(_ scopes: Set<Mockable.MockerScope> = .all) {
+                    mocker.reset(scopes: scopes)
+                }
+                nonisolated init(policy: Mockable.MockerPolicy? = nil) {
+                    if let policy {
+                        mocker.policy = policy
+                    }
+                }
+                func foo<_SomeParam0: Equatable>(value: _SomeParam0) {
+                    let member: Member = .m1_foo(value: .generic(value))
+                    mocker.mock(member) { producer in
+                        let producer = try cast(producer) as (_SomeParam0) -> Void
+                        return producer(value)
+                    }
+                }
+                #if swift(>=6.1)
+                nonisolated enum Member: Mockable.Matchable, Mockable.CaseIdentifiable, Swift.Sendable {
+                    case m1_foo(value: Parameter<GenericValue>)
+                    nonisolated func match(_ other: Member) -> Bool {
+                        switch (self, other) {
+                        case (.m1_foo(value: let leftValue), .m1_foo(value: let rightValue)):
+                            return leftValue.match(rightValue)
+                        }
+                    }
+                }
+                #else
+                enum Member: Mockable.Matchable, Mockable.CaseIdentifiable, Swift.Sendable {
+                    case m1_foo(value: Parameter<GenericValue>)
+                    nonisolated func match(_ other: Member) -> Bool {
+                        switch (self, other) {
+                        case (.m1_foo(value: let leftValue), .m1_foo(value: let rightValue)):
+                            return leftValue.match(rightValue)
+                        }
+                    }
+                }
+                #endif
+                struct ReturnBuilder: Mockable.Builder {
+                    private let mocker: Mocker
+                    nonisolated init(mocker: Mocker) {
+                        self.mocker = mocker
+                    }
+                    nonisolated func foo<_SomeParam0: Equatable>(value: Parameter<_SomeParam0>) -> Mockable.FunctionReturnBuilder<MockTest, ReturnBuilder, Void, (_SomeParam0) -> Void> {
+                        .init(mocker, kind: .m1_foo(value: value.eraseToGenericValue()))
+                    }
+                }
+                struct ActionBuilder: Mockable.Builder {
+                    private let mocker: Mocker
+                    nonisolated init(mocker: Mocker) {
+                        self.mocker = mocker
+                    }
+                    nonisolated func foo<_SomeParam0: Equatable>(value: Parameter<_SomeParam0>) -> Mockable.FunctionActionBuilder<MockTest, ActionBuilder> {
+                        .init(mocker, kind: .m1_foo(value: value.eraseToGenericValue()))
+                    }
+                }
+                struct VerifyBuilder: Mockable.Builder {
+                    private let mocker: Mocker
+                    nonisolated init(mocker: Mocker) {
+                        self.mocker = mocker
+                    }
+                    nonisolated func foo<_SomeParam0: Equatable>(value: Parameter<_SomeParam0>) -> Mockable.FunctionVerifyBuilder<MockTest, VerifyBuilder> {
+                        .init(mocker, kind: .m1_foo(value: value.eraseToGenericValue()))
+                    }
+                }
+            }
+            #endif
+            """
+        }
+    }
+
+    func test_some_parameter_nested_in_generic() {
+        assertMacro {
+          """
+          @Mockable
+          protocol Test {
+              func foo(items: Array<some Equatable>)
+          }
+          """
+        } expansion: {
+            """
+            protocol Test {
+                func foo(items: Array<some Equatable>)
+            }
+
+            #if MOCKING
+            final class MockTest: Test, Mockable.MockableService {
+                typealias Mocker = Mockable.Mocker<MockTest>
+                private let mocker = Mocker()
+                @available(*, deprecated, message: "Use given(_ service:) instead. ")
+                nonisolated var _given: ReturnBuilder {
+                    .init(mocker: mocker)
+                }
+                @available(*, deprecated, message: "Use when(_ service:) instead. ")
+                nonisolated var _when: ActionBuilder {
+                    .init(mocker: mocker)
+                }
+                @available(*, deprecated, message: "Use verify(_ service:) instead. ")
+                nonisolated var _verify: VerifyBuilder {
+                    .init(mocker: mocker)
+                }
+                nonisolated func reset(_ scopes: Set<Mockable.MockerScope> = .all) {
+                    mocker.reset(scopes: scopes)
+                }
+                nonisolated init(policy: Mockable.MockerPolicy? = nil) {
+                    if let policy {
+                        mocker.policy = policy
+                    }
+                }
+                func foo<_SomeParam0: Equatable>(items: Array<_SomeParam0>) {
+                    let member: Member = .m1_foo(items: .generic(items))
+                    mocker.mock(member) { producer in
+                        let producer = try cast(producer) as (Array<_SomeParam0>) -> Void
+                        return producer(items)
+                    }
+                }
+                #if swift(>=6.1)
+                nonisolated enum Member: Mockable.Matchable, Mockable.CaseIdentifiable, Swift.Sendable {
+                    case m1_foo(items: Parameter<GenericValue>)
+                    nonisolated func match(_ other: Member) -> Bool {
+                        switch (self, other) {
+                        case (.m1_foo(items: let leftItems), .m1_foo(items: let rightItems)):
+                            return leftItems.match(rightItems)
+                        }
+                    }
+                }
+                #else
+                enum Member: Mockable.Matchable, Mockable.CaseIdentifiable, Swift.Sendable {
+                    case m1_foo(items: Parameter<GenericValue>)
+                    nonisolated func match(_ other: Member) -> Bool {
+                        switch (self, other) {
+                        case (.m1_foo(items: let leftItems), .m1_foo(items: let rightItems)):
+                            return leftItems.match(rightItems)
+                        }
+                    }
+                }
+                #endif
+                struct ReturnBuilder: Mockable.Builder {
+                    private let mocker: Mocker
+                    nonisolated init(mocker: Mocker) {
+                        self.mocker = mocker
+                    }
+                    nonisolated func foo<_SomeParam0: Equatable>(items: Parameter<Array<_SomeParam0>>) -> Mockable.FunctionReturnBuilder<MockTest, ReturnBuilder, Void, (Array<_SomeParam0>) -> Void> {
+                        .init(mocker, kind: .m1_foo(items: items.eraseToGenericValue()))
+                    }
+                }
+                struct ActionBuilder: Mockable.Builder {
+                    private let mocker: Mocker
+                    nonisolated init(mocker: Mocker) {
+                        self.mocker = mocker
+                    }
+                    nonisolated func foo<_SomeParam0: Equatable>(items: Parameter<Array<_SomeParam0>>) -> Mockable.FunctionActionBuilder<MockTest, ActionBuilder> {
+                        .init(mocker, kind: .m1_foo(items: items.eraseToGenericValue()))
+                    }
+                }
+                struct VerifyBuilder: Mockable.Builder {
+                    private let mocker: Mocker
+                    nonisolated init(mocker: Mocker) {
+                        self.mocker = mocker
+                    }
+                    nonisolated func foo<_SomeParam0: Equatable>(items: Parameter<Array<_SomeParam0>>) -> Mockable.FunctionVerifyBuilder<MockTest, VerifyBuilder> {
+                        .init(mocker, kind: .m1_foo(items: items.eraseToGenericValue()))
+                    }
+                }
+            }
+            #endif
+            """
+        }
+    }
+
+    func test_some_parameter_multiple() {
+        assertMacro {
+          """
+          @Mockable
+          protocol Test {
+              func foo(a: some Equatable, b: some Hashable)
+          }
+          """
+        } expansion: {
+            """
+            protocol Test {
+                func foo(a: some Equatable, b: some Hashable)
+            }
+
+            #if MOCKING
+            final class MockTest: Test, Mockable.MockableService {
+                typealias Mocker = Mockable.Mocker<MockTest>
+                private let mocker = Mocker()
+                @available(*, deprecated, message: "Use given(_ service:) instead. ")
+                nonisolated var _given: ReturnBuilder {
+                    .init(mocker: mocker)
+                }
+                @available(*, deprecated, message: "Use when(_ service:) instead. ")
+                nonisolated var _when: ActionBuilder {
+                    .init(mocker: mocker)
+                }
+                @available(*, deprecated, message: "Use verify(_ service:) instead. ")
+                nonisolated var _verify: VerifyBuilder {
+                    .init(mocker: mocker)
+                }
+                nonisolated func reset(_ scopes: Set<Mockable.MockerScope> = .all) {
+                    mocker.reset(scopes: scopes)
+                }
+                nonisolated init(policy: Mockable.MockerPolicy? = nil) {
+                    if let policy {
+                        mocker.policy = policy
+                    }
+                }
+                func foo<_SomeParam0: Equatable, _SomeParam1: Hashable>(a: _SomeParam0, b: _SomeParam1) {
+                    let member: Member = .m1_foo(a: .generic(a), b: .generic(b))
+                    mocker.mock(member) { producer in
+                        let producer = try cast(producer) as (_SomeParam0, _SomeParam1) -> Void
+                        return producer(a, b)
+                    }
+                }
+                #if swift(>=6.1)
+                nonisolated enum Member: Mockable.Matchable, Mockable.CaseIdentifiable, Swift.Sendable {
+                    case m1_foo(a: Parameter<GenericValue>, b: Parameter<GenericValue>)
+                    nonisolated func match(_ other: Member) -> Bool {
+                        switch (self, other) {
+                        case (.m1_foo(a: let leftA, b: let leftB), .m1_foo(a: let rightA, b: let rightB)):
+                            return leftA.match(rightA) && leftB.match(rightB)
+                        }
+                    }
+                }
+                #else
+                enum Member: Mockable.Matchable, Mockable.CaseIdentifiable, Swift.Sendable {
+                    case m1_foo(a: Parameter<GenericValue>, b: Parameter<GenericValue>)
+                    nonisolated func match(_ other: Member) -> Bool {
+                        switch (self, other) {
+                        case (.m1_foo(a: let leftA, b: let leftB), .m1_foo(a: let rightA, b: let rightB)):
+                            return leftA.match(rightA) && leftB.match(rightB)
+                        }
+                    }
+                }
+                #endif
+                struct ReturnBuilder: Mockable.Builder {
+                    private let mocker: Mocker
+                    nonisolated init(mocker: Mocker) {
+                        self.mocker = mocker
+                    }
+                    nonisolated func foo<_SomeParam0: Equatable, _SomeParam1: Hashable>(a: Parameter<_SomeParam0>, b: Parameter<_SomeParam1>) -> Mockable.FunctionReturnBuilder<MockTest, ReturnBuilder, Void, (_SomeParam0, _SomeParam1) -> Void> {
+                        .init(mocker, kind: .m1_foo(a: a.eraseToGenericValue(), b: b.eraseToGenericValue()))
+                    }
+                }
+                struct ActionBuilder: Mockable.Builder {
+                    private let mocker: Mocker
+                    nonisolated init(mocker: Mocker) {
+                        self.mocker = mocker
+                    }
+                    nonisolated func foo<_SomeParam0: Equatable, _SomeParam1: Hashable>(a: Parameter<_SomeParam0>, b: Parameter<_SomeParam1>) -> Mockable.FunctionActionBuilder<MockTest, ActionBuilder> {
+                        .init(mocker, kind: .m1_foo(a: a.eraseToGenericValue(), b: b.eraseToGenericValue()))
+                    }
+                }
+                struct VerifyBuilder: Mockable.Builder {
+                    private let mocker: Mocker
+                    nonisolated init(mocker: Mocker) {
+                        self.mocker = mocker
+                    }
+                    nonisolated func foo<_SomeParam0: Equatable, _SomeParam1: Hashable>(a: Parameter<_SomeParam0>, b: Parameter<_SomeParam1>) -> Mockable.FunctionVerifyBuilder<MockTest, VerifyBuilder> {
+                        .init(mocker, kind: .m1_foo(a: a.eraseToGenericValue(), b: b.eraseToGenericValue()))
+                    }
+                }
+            }
+            #endif
+            """
+        }
+    }
+
+    func test_some_parameter_mixed_with_existing_generics() {
+        assertMacro {
+          """
+          @Mockable
+          protocol Test {
+              func foo<T>(a: T, b: some Equatable) -> T
+          }
+          """
+        } expansion: {
+            """
+            protocol Test {
+                func foo<T>(a: T, b: some Equatable) -> T
+            }
+
+            #if MOCKING
+            final class MockTest: Test, Mockable.MockableService {
+                typealias Mocker = Mockable.Mocker<MockTest>
+                private let mocker = Mocker()
+                @available(*, deprecated, message: "Use given(_ service:) instead. ")
+                nonisolated var _given: ReturnBuilder {
+                    .init(mocker: mocker)
+                }
+                @available(*, deprecated, message: "Use when(_ service:) instead. ")
+                nonisolated var _when: ActionBuilder {
+                    .init(mocker: mocker)
+                }
+                @available(*, deprecated, message: "Use verify(_ service:) instead. ")
+                nonisolated var _verify: VerifyBuilder {
+                    .init(mocker: mocker)
+                }
+                nonisolated func reset(_ scopes: Set<Mockable.MockerScope> = .all) {
+                    mocker.reset(scopes: scopes)
+                }
+                nonisolated init(policy: Mockable.MockerPolicy? = nil) {
+                    if let policy {
+                        mocker.policy = policy
+                    }
+                }
+                func foo<T, _SomeParam0: Equatable>(a: T, b: _SomeParam0) -> T {
+                    let member: Member = .m1_foo(a: .generic(a), b: .generic(b))
+                    return mocker.mock(member) { producer in
+                        let producer = try cast(producer) as (T, _SomeParam0) -> T
+                        return producer(a, b)
+                    }
+                }
+                #if swift(>=6.1)
+                nonisolated enum Member: Mockable.Matchable, Mockable.CaseIdentifiable, Swift.Sendable {
+                    case m1_foo(a: Parameter<GenericValue>, b: Parameter<GenericValue>)
+                    nonisolated func match(_ other: Member) -> Bool {
+                        switch (self, other) {
+                        case (.m1_foo(a: let leftA, b: let leftB), .m1_foo(a: let rightA, b: let rightB)):
+                            return leftA.match(rightA) && leftB.match(rightB)
+                        }
+                    }
+                }
+                #else
+                enum Member: Mockable.Matchable, Mockable.CaseIdentifiable, Swift.Sendable {
+                    case m1_foo(a: Parameter<GenericValue>, b: Parameter<GenericValue>)
+                    nonisolated func match(_ other: Member) -> Bool {
+                        switch (self, other) {
+                        case (.m1_foo(a: let leftA, b: let leftB), .m1_foo(a: let rightA, b: let rightB)):
+                            return leftA.match(rightA) && leftB.match(rightB)
+                        }
+                    }
+                }
+                #endif
+                struct ReturnBuilder: Mockable.Builder {
+                    private let mocker: Mocker
+                    nonisolated init(mocker: Mocker) {
+                        self.mocker = mocker
+                    }
+                    nonisolated func foo<T, _SomeParam0: Equatable>(a: Parameter<T>, b: Parameter<_SomeParam0>) -> Mockable.FunctionReturnBuilder<MockTest, ReturnBuilder, T, (T, _SomeParam0) -> T> {
+                        .init(mocker, kind: .m1_foo(a: a.eraseToGenericValue(), b: b.eraseToGenericValue()))
+                    }
+                }
+                struct ActionBuilder: Mockable.Builder {
+                    private let mocker: Mocker
+                    nonisolated init(mocker: Mocker) {
+                        self.mocker = mocker
+                    }
+                    nonisolated func foo<T, _SomeParam0: Equatable>(a: Parameter<T>, b: Parameter<_SomeParam0>) -> Mockable.FunctionActionBuilder<MockTest, ActionBuilder> {
+                        .init(mocker, kind: .m1_foo(a: a.eraseToGenericValue(), b: b.eraseToGenericValue()))
+                    }
+                }
+                struct VerifyBuilder: Mockable.Builder {
+                    private let mocker: Mocker
+                    nonisolated init(mocker: Mocker) {
+                        self.mocker = mocker
+                    }
+                    nonisolated func foo<T, _SomeParam0: Equatable>(a: Parameter<T>, b: Parameter<_SomeParam0>) -> Mockable.FunctionVerifyBuilder<MockTest, VerifyBuilder> {
+                        .init(mocker, kind: .m1_foo(a: a.eraseToGenericValue(), b: b.eraseToGenericValue()))
+                    }
+                }
+            }
+            #endif
+            """
+        }
+    }
+
+    func test_some_parameter_composition_constraint() {
+        assertMacro {
+          """
+          @Mockable
+          protocol Test {
+              func foo(value: some Equatable & Hashable)
+          }
+          """
+        } expansion: {
+            """
+            protocol Test {
+                func foo(value: some Equatable & Hashable)
+            }
+
+            #if MOCKING
+            final class MockTest: Test, Mockable.MockableService {
+                typealias Mocker = Mockable.Mocker<MockTest>
+                private let mocker = Mocker()
+                @available(*, deprecated, message: "Use given(_ service:) instead. ")
+                nonisolated var _given: ReturnBuilder {
+                    .init(mocker: mocker)
+                }
+                @available(*, deprecated, message: "Use when(_ service:) instead. ")
+                nonisolated var _when: ActionBuilder {
+                    .init(mocker: mocker)
+                }
+                @available(*, deprecated, message: "Use verify(_ service:) instead. ")
+                nonisolated var _verify: VerifyBuilder {
+                    .init(mocker: mocker)
+                }
+                nonisolated func reset(_ scopes: Set<Mockable.MockerScope> = .all) {
+                    mocker.reset(scopes: scopes)
+                }
+                nonisolated init(policy: Mockable.MockerPolicy? = nil) {
+                    if let policy {
+                        mocker.policy = policy
+                    }
+                }
+                func foo<_SomeParam0: Equatable & Hashable>(value: _SomeParam0) {
+                    let member: Member = .m1_foo(value: .generic(value))
+                    mocker.mock(member) { producer in
+                        let producer = try cast(producer) as (_SomeParam0) -> Void
+                        return producer(value)
+                    }
+                }
+                #if swift(>=6.1)
+                nonisolated enum Member: Mockable.Matchable, Mockable.CaseIdentifiable, Swift.Sendable {
+                    case m1_foo(value: Parameter<GenericValue>)
+                    nonisolated func match(_ other: Member) -> Bool {
+                        switch (self, other) {
+                        case (.m1_foo(value: let leftValue), .m1_foo(value: let rightValue)):
+                            return leftValue.match(rightValue)
+                        }
+                    }
+                }
+                #else
+                enum Member: Mockable.Matchable, Mockable.CaseIdentifiable, Swift.Sendable {
+                    case m1_foo(value: Parameter<GenericValue>)
+                    nonisolated func match(_ other: Member) -> Bool {
+                        switch (self, other) {
+                        case (.m1_foo(value: let leftValue), .m1_foo(value: let rightValue)):
+                            return leftValue.match(rightValue)
+                        }
+                    }
+                }
+                #endif
+                struct ReturnBuilder: Mockable.Builder {
+                    private let mocker: Mocker
+                    nonisolated init(mocker: Mocker) {
+                        self.mocker = mocker
+                    }
+                    nonisolated func foo<_SomeParam0: Equatable & Hashable>(value: Parameter<_SomeParam0>) -> Mockable.FunctionReturnBuilder<MockTest, ReturnBuilder, Void, (_SomeParam0) -> Void> {
+                        .init(mocker, kind: .m1_foo(value: value.eraseToGenericValue()))
+                    }
+                }
+                struct ActionBuilder: Mockable.Builder {
+                    private let mocker: Mocker
+                    nonisolated init(mocker: Mocker) {
+                        self.mocker = mocker
+                    }
+                    nonisolated func foo<_SomeParam0: Equatable & Hashable>(value: Parameter<_SomeParam0>) -> Mockable.FunctionActionBuilder<MockTest, ActionBuilder> {
+                        .init(mocker, kind: .m1_foo(value: value.eraseToGenericValue()))
+                    }
+                }
+                struct VerifyBuilder: Mockable.Builder {
+                    private let mocker: Mocker
+                    nonisolated init(mocker: Mocker) {
+                        self.mocker = mocker
+                    }
+                    nonisolated func foo<_SomeParam0: Equatable & Hashable>(value: Parameter<_SomeParam0>) -> Mockable.FunctionVerifyBuilder<MockTest, VerifyBuilder> {
+                        .init(mocker, kind: .m1_foo(value: value.eraseToGenericValue()))
+                    }
+                }
+            }
+            #endif
+            """
+        }
+    }
+
+    func test_some_parameter_with_primary_associated_type() {
+        assertMacro {
+          """
+          @Mockable
+          protocol Test {
+              func foo(items: some Collection<Int>)
+          }
+          """
+        } expansion: {
+            """
+            protocol Test {
+                func foo(items: some Collection<Int>)
+            }
+
+            #if MOCKING
+            final class MockTest: Test, Mockable.MockableService {
+                typealias Mocker = Mockable.Mocker<MockTest>
+                private let mocker = Mocker()
+                @available(*, deprecated, message: "Use given(_ service:) instead. ")
+                nonisolated var _given: ReturnBuilder {
+                    .init(mocker: mocker)
+                }
+                @available(*, deprecated, message: "Use when(_ service:) instead. ")
+                nonisolated var _when: ActionBuilder {
+                    .init(mocker: mocker)
+                }
+                @available(*, deprecated, message: "Use verify(_ service:) instead. ")
+                nonisolated var _verify: VerifyBuilder {
+                    .init(mocker: mocker)
+                }
+                nonisolated func reset(_ scopes: Set<Mockable.MockerScope> = .all) {
+                    mocker.reset(scopes: scopes)
+                }
+                nonisolated init(policy: Mockable.MockerPolicy? = nil) {
+                    if let policy {
+                        mocker.policy = policy
+                    }
+                }
+                func foo<_SomeParam0: Collection<Int>>(items: _SomeParam0) {
+                    let member: Member = .m1_foo(items: .generic(items))
+                    mocker.mock(member) { producer in
+                        let producer = try cast(producer) as (_SomeParam0) -> Void
+                        return producer(items)
+                    }
+                }
+                #if swift(>=6.1)
+                nonisolated enum Member: Mockable.Matchable, Mockable.CaseIdentifiable, Swift.Sendable {
+                    case m1_foo(items: Parameter<GenericValue>)
+                    nonisolated func match(_ other: Member) -> Bool {
+                        switch (self, other) {
+                        case (.m1_foo(items: let leftItems), .m1_foo(items: let rightItems)):
+                            return leftItems.match(rightItems)
+                        }
+                    }
+                }
+                #else
+                enum Member: Mockable.Matchable, Mockable.CaseIdentifiable, Swift.Sendable {
+                    case m1_foo(items: Parameter<GenericValue>)
+                    nonisolated func match(_ other: Member) -> Bool {
+                        switch (self, other) {
+                        case (.m1_foo(items: let leftItems), .m1_foo(items: let rightItems)):
+                            return leftItems.match(rightItems)
+                        }
+                    }
+                }
+                #endif
+                struct ReturnBuilder: Mockable.Builder {
+                    private let mocker: Mocker
+                    nonisolated init(mocker: Mocker) {
+                        self.mocker = mocker
+                    }
+                    nonisolated func foo<_SomeParam0: Collection<Int>>(items: Parameter<_SomeParam0>) -> Mockable.FunctionReturnBuilder<MockTest, ReturnBuilder, Void, (_SomeParam0) -> Void> {
+                        .init(mocker, kind: .m1_foo(items: items.eraseToGenericValue()))
+                    }
+                }
+                struct ActionBuilder: Mockable.Builder {
+                    private let mocker: Mocker
+                    nonisolated init(mocker: Mocker) {
+                        self.mocker = mocker
+                    }
+                    nonisolated func foo<_SomeParam0: Collection<Int>>(items: Parameter<_SomeParam0>) -> Mockable.FunctionActionBuilder<MockTest, ActionBuilder> {
+                        .init(mocker, kind: .m1_foo(items: items.eraseToGenericValue()))
+                    }
+                }
+                struct VerifyBuilder: Mockable.Builder {
+                    private let mocker: Mocker
+                    nonisolated init(mocker: Mocker) {
+                        self.mocker = mocker
+                    }
+                    nonisolated func foo<_SomeParam0: Collection<Int>>(items: Parameter<_SomeParam0>) -> Mockable.FunctionVerifyBuilder<MockTest, VerifyBuilder> {
+                        .init(mocker, kind: .m1_foo(items: items.eraseToGenericValue()))
+                    }
+                }
+            }
+            #endif
+            """
+        }
+    }
+
     func test_nested_parametrized_protocol_requirements_in_functions() {
         assertMacro {
         """
